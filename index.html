@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Página Web</title>
+
+  <!-- Fuentes de Google -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (output generado) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+
+  <style>
+    /* ── RESET Y VARIABLES ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf7f2;
+      --dark: #1a1a18;
+      --accent: #c8472b;
+      --accent2: #e8b84b;
+      --muted: #6b6960;
+      --card-bg: #ffffff;
+      --nav-bg: #1a1a18;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      background: var(--nav-bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      color: var(--accent2);
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #fff;
+      transition: all 0.3s;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #ccc;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      transition: color 0.2s;
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent2);
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover { color: #fff; }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Menú desplegable */
+    .dropdown { position: relative; }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 0;
+      background: #2a2a28;
+      border-top: 2px solid var(--accent);
+      min-width: 180px;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .dropdown:hover .dropdown-menu { display: block; }
+    .dropdown-menu li { list-style: none; }
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 18px;
+      color: #ccc;
+      font-size: 0.88rem;
+      border-bottom: 1px solid #333;
+    }
+    .dropdown-menu a:hover { background: #333; color: #fff; }
+    .dropdown-menu a:hover::after { display: none; }
+
+    /* Navbar responsive (celular) */
+    @media (max-width: 700px) {
+      .hamburger { display: flex; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 64px; left: 0; right: 0;
+        background: var(--nav-bg);
+        flex-direction: column;
+        padding: 1rem 2rem;
+        gap: 0;
+        border-top: 1px solid #333;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li { padding: 10px 0; border-bottom: 1px solid #2e2e2e; }
+      .dropdown-menu {
+        position: static;
+        border: none;
+        background: #222;
+        box-shadow: none;
+        border-radius: 0;
+        margin-top: 8px;
+      }
+    }
+
+    /* ── CARRUSEL ── */
+    .carousel-section {
+      max-width: 1100px;
+      margin: 3rem auto 0;
+      padding: 0 2rem;
+    }
+
+    .carousel-wrapper {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.12);
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+      color: #fff;
+      text-align: center;
+      padding: 2rem;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .carousel-slide h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.2;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .carousel-slide p {
+      font-size: 1rem;
+      opacity: 0.9;
+      max-width: 500px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    .carousel-btn {
+      position: absolute;
+      top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.4);
+      color: #fff;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+      z-index: 10;
+    }
+    .carousel-btn:hover { background: rgba(255,255,255,0.3); }
+    .carousel-btn.prev { left: 16px; }
+    .carousel-btn.next { right: 16px; }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #ccc;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .dot.active { background: var(--accent); transform: scale(1.3); }
+
+    /* ── CARDS ── */
+    .cards-section {
+      max-width: 1100px;
+      margin: 3.5rem auto;
+      padding: 0 2rem;
+    }
+
+    .cards-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      margin-bottom: 0.4rem;
+      color: var(--dark);
+    }
+
+    .cards-section p.subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    /* Cards responsive (celular) */
+    @media (max-width: 700px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.13);
+    }
+
+    .card-img {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+    .card-img.c1 { background: #fff0ec; }
+    .card-img.c2 { background: #ecf5ff; }
+    .card-img.c3 { background: #ecfff4; }
+
+    .card-body { padding: 1.2rem 1.4rem 1.5rem; }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 0.6rem;
+    }
+    .tag-red   { background: #fde8e4; color: var(--accent); }
+    .tag-blue  { background: #e4eeff; color: #2b4ac8; }
+    .tag-green { background: #e4fff0; color: #1a6b4a; }
+
+    .card-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+    .card-body p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .card-link {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .card-link:hover { text-decoration: underline; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      color: #aaa;
+      padding: 3rem 2rem 2rem;
+      margin-top: 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2.5rem;
+    }
+
+    /* Footer responsive (celular) */
+    @media (max-width: 700px) {
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+
+    .footer-brand .logo {
+      font-family: 'Playfair Display', serif;
+      color: var(--accent2);
+      font-size: 1.3rem;
+      margin-bottom: 0.7rem;
+    }
+    .footer-brand p { font-size: 0.88rem; line-height: 1.7; }
+
+    .footer-col h4 {
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .footer-col ul a { color: #888; font-size: 0.88rem; text-decoration: none; transition: color 0.2s; }
+    .footer-col ul a:hover { color: var(--accent2); }
+
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 2rem auto 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid #2e2e2c;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo">MiSitio</div>
+
+      <!-- Botón hamburguesa para celular -->
+      <button class="hamburger" onclick="toggleMenu()" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+
+      <!-- Links de navegación -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#">Inicio</a></li>
+        <li class="dropdown">
+          <a href="#">Servicios &#9662;</a>
+          <ul class="dropdown-menu">
+            <li><a href="#">Diseño Web</a></li>
+            <li><a href="#">Desarrollo</a></li>
+            <li><a href="#">Marketing</a></li>
+          </ul>
+        </li>
+        <li><a href="#">Nosotros</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ── CARRUSEL ── -->
+  <section class="carousel-section">
+    <div class="carousel-wrapper">
+      <div class="carousel-track" id="track">
+
+        <!-- Slide 1 -->
+        <div class="carousel-slide" style="background-image: url('../static/image/python.png');">
+          <h2>Foto 1</h2>
+          <p>Página web!!!</p>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="carousel-slide" style="background-image: url('../static/image/Captura de pantalla 2025-02-18 232647.png');">
+          <h2>Foto 2</h2>
+          <p>Página web!!!</p>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="carousel-slide" style="background-image: url('../static/image/Captura de pantalla 2025-02-18 233038.png');">
+          <h2>Foto 3</h2>
+          <p>Página web!!!</p>
+        </div>
+
+      </div>
+
+      <!-- Botones del carrusel -->
+      <button class="carousel-btn prev" onclick="move(-1)">&#8249;</button>
+      <button class="carousel-btn next" onclick="move(1)">&#8250;</button>
+    </div>
+
+    <!-- Puntos indicadores -->
+    <div class="carousel-dots" id="dots">
+      <div class="dot active" onclick="goTo(0)"></div>
+      <div class="dot" onclick="goTo(1)"></div>
+      <div class="dot" onclick="goTo(2)"></div>
+    </div>
+  </section>
+
+  <!-- ── CARDS ── -->
+  <section class="cards-section">
+    <h2>Lo que ofrecemos</h2>
+    <p class="subtitle">Explora nuestras categorías principales</p>
+
+    <div class="cards-grid">
+
+      <!-- Card 1 -->
+      <div class="card">
+        <div class="card-img c1">🎨</div>
+        <div class="card-body">
+          <span class="card-tag tag-red">Diseño</span>
+          <h3>Diseño Visual</h3>
+          <p>Creamos interfaces atractivas y funcionales que conectan con tu audiencia.</p>
+          <a href="#" class="card-link">Ver más &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <div class="card-img c2">💻</div>
+        <div class="card-body">
+          <span class="card-tag tag-blue">Desarrollo</span>
+          <h3>Desarrollo Web</h3>
+          <p>Construimos sitios rápidos, seguros y adaptados a todos los dispositivos.</p>
+          <a href="#" class="card-link">Ver más &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div class="card-img c3">📈</div>
+        <div class="card-body">
+          <span class="card-tag tag-green">Marketing</span>
+          <h3>Marketing Digital</h3>
+          <p>Estrategias para que tu marca llegue a más personas en el mundo digital.</p>
+          <a href="#" class="card-link">Ver más &rarr;</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-inner">
+
+      <!-- Marca -->
+      <div class="footer-brand">
+        <div class="logo">WebAsh</div>
+        <p>Somos un equipo apasionado por crear experiencias digitales memorables. Tu éxito es nuestra misión.</p>
+      </div>
+
+      <!-- Navegación -->
+      <div class="footer-col">
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="#">Inicio</a></li>
+          <li><a href="#">Servicios</a></li>
+          <li><a href="#">Nosotros</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+
+      <!-- Contacto -->
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="#">contacto@misitio.com</a></li>
+          <li><a href="#">+51 999 888 777</a></li>
+          <li><a href="#">Arequipa, Perú</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      &copy; 2026 WebAsh. Todos los derechos reservados.
+    </div>
+  </footer>
+
+  <script>
+    // Menú hamburguesa para celular
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    // Carrusel
+    let current = 0;
+    const total = 3; // cantidad de slides
+    const track = document.getElementById('track');
+    const dots = document.querySelectorAll('.dot');
+
+    function updateCarousel() {
+      track.style.transform = `translateX(-${current * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+
+    function move(dir) {
+      current = (current + dir + total) % total;
+      updateCarousel();
+    }
+
+    function goTo(i) {
+      current = i;
+      updateCarousel();
+    }
+
+    // Cambia de slide automáticamente cada 4 segundos
+    setInterval(() => move(1), 4000);
+  </script>
+
+</body>
+</html>
